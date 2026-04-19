@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creating Texts Assessment Tool — Victorian Curriculum Levels 3–9</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1a2e;--ink-soft:#3d3d5c;--ink-faint:#7a7a9a;--paper:#f8f7f4;--paper-mid:#eeede8;--paper-dark:#e0dfd8;--accent:#2d6a4f;--accent-light:#d8f3dc;--warm:#b5451b;--r:8px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);font-size:14px;}
+.app{max-width:1060px;margin:0 auto;padding:1.5rem 1.25rem 5rem;}
+.header{margin-bottom:1.5rem;padding-bottom:1.1rem;border-bottom:2px solid var(--ink);}
+.hdr-meta{font-size:11px;font-weight:600;color:var(--ink-faint);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:5px;}
+.header h1{font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:5px;}
+.header p{font-size:13px;color:var(--ink-soft);line-height:1.65;}
+.year-row{display:flex;align-items:center;gap:10px;margin:1rem 0 0.6rem;flex-wrap:wrap;}
+.year-row label{font-size:11px;font-weight:700;color:var(--ink-soft);letter-spacing:0.05em;text-transform:uppercase;}
+.yr-btn{padding:7px 16px;border-radius:6px;border:1.5px solid #888;background:#dedede;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;color:#1a1a2e;transition:all 0.15s;}
+.yr-btn:hover{background:#cacaca;}
+.yr-btn.active{background:#1a1a2e;color:#fff;border-color:#1a1a2e;}
+.legends{display:flex;flex-wrap:wrap;gap:5px;margin-top:0.6rem;}
+.chip{font-size:10px;font-weight:600;padding:2px 9px;border-radius:999px;}
+.layout{display:grid;grid-template-columns:1fr 320px;gap:1.25rem;align-items:start;}
+.category{margin-bottom:0.8rem;background:white;border-radius:var(--r);border:1px solid var(--paper-dark);overflow:hidden;}
+.cat-hdr{padding:0.7rem 0.9rem;display:flex;align-items:center;gap:0.5rem;cursor:pointer;user-select:none;background:#f0efeb;}
+.cat-hdr:hover{background:#e8e7e2;}
+.cat-icon{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.cat-info{flex:1;}
+.cat-title{font-size:13px;font-weight:700;color:#1a1a2e;}
+.cat-desc{font-size:10.5px;color:var(--ink-faint);margin-top:1px;}
+.cat-count{font-size:10px;color:var(--ink-faint);white-space:nowrap;}
+.chevron{font-size:10px;color:var(--ink-faint);transition:transform 0.2s;margin-left:4px;}
+.open .chevron{transform:rotate(180deg);}
+.slist{padding:0 0.7rem 0.7rem;background:white;}
+.slist.hidden{display:none;}
+.sbtn{width:100%;text-align:left;background:#f2f1ed;border:1.5px solid #d0cfca;cursor:pointer;padding:0;margin-bottom:4px;display:block;border-radius:5px;transition:all 0.15s;}
+.sbtn:hover{background:#e8e6e0;border-color:#999;}
+.sbtn.sel{background:var(--accent-light);border-color:var(--accent);}
+.sbtn.dim{opacity:0.3;}
+.sinner{display:flex;align-items:flex-start;gap:0.55rem;padding:0.55rem 0.65rem;}
+.chk{width:17px;height:17px;border:1.5px solid #aaa;border-radius:3px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;background:white;font-size:12px;font-weight:700;color:white;}
+.sbtn.sel .chk{background:var(--accent);border-color:var(--accent);}
+.slabel{font-size:13px;color:#1a1a2e;line-height:1.45;}
+.smeta{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;align-items:center;}
+.stag{font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:999px;}
+.t-pre{background:#ebe9f5;color:#6c6c8a;}.t-uni{background:#dbeafe;color:#1d6fa4;}.t-multi{background:#d8f3dc;color:#1e7a4a;}.t-rel{background:#fff0d0;color:#a05c00;}.t-ext{background:#f5e0fb;color:#7b2d8b;}
+.ftag{font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;}
+.f1{background:#fff3cd;color:#856404;}.f2{background:#d1ecf1;color:#0c5460;}.f3{background:#f8d7da;color:#721c24;}
+.lv{font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;}
+.lv3{background:#f0ebff;color:#5a2da0;}.lv4{background:#e3f0ff;color:#1056a0;}.lv5{background:#e3f7ee;color:#1a6640;}.lv6{background:#fff3e0;color:#a05c00;}.lv7{background:#ffe8e8;color:#a02020;}.lv8{background:#f0e0ff;color:#5a1a8a;}.lv9{background:#e3f5e3;color:#1b5e20;}
+.results-panel{position:sticky;top:1rem;display:flex;flex-direction:column;gap:0.85rem;}
+.rc{background:white;border-radius:var(--r);border:1px solid var(--paper-dark);padding:1rem;}
+.rc h3{font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:0.65rem;}
+.lv-row{display:flex;align-items:flex-end;gap:0.7rem;margin-bottom:0.55rem;}
+.lv-num{font-family:'DM Serif Display',serif;font-size:50px;line-height:1;}
+.lv-lbl{font-size:13px;font-weight:600;}
+.lv-sub{font-size:11px;color:var(--ink-faint);margin-top:3px;}
+.ra-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:0.5rem;}
+.ra-cell{padding:5px 2px;text-align:center;border-radius:4px;border:2px solid transparent;}
+.ra-cell.lit{border-color:currentColor;}
+.ra-lbl{font-size:8px;font-weight:700;display:block;text-transform:uppercase;letter-spacing:0.03em;}
+.ra-det{font-size:7.5px;color:var(--ink-faint);display:block;margin-top:1px;line-height:1.3;}
+.c-wb{background:#f0e0ff;color:#5a1a8a;}.c-bw{background:#dbeafe;color:#1d4e89;}.c-at{background:#d8f3dc;color:#2d6a4f;}.c-aw{background:#fde8e0;color:#b5451b;}.c-wa{background:#fff0d0;color:#7d5a00;}
+.ra-desc{font-size:11px;color:var(--ink-soft);padding:0.45rem 0.6rem;background:var(--paper);border-radius:4px;line-height:1.55;margin-bottom:0.5rem;display:none;}
+.pb-row{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+.pb-lbl{font-size:9.5px;width:28px;flex-shrink:0;}
+.pb-track{flex:1;height:6px;background:var(--paper-mid);border-radius:999px;overflow:hidden;}
+.pb-fill{height:100%;border-radius:999px;transition:width 0.4s;}
+.pb-n{font-size:9.5px;color:var(--ink-faint);width:16px;text-align:right;}
+.narr{background:var(--paper);border-radius:5px;padding:0.7rem;font-size:12px;color:var(--ink-soft);line-height:1.75;}
+.narr strong{color:var(--ink);}
+.ns-card{background:white;border-radius:var(--r);border:1px solid var(--paper-dark);overflow:hidden;display:none;}
+.ns-hdr{padding:0.8rem 1rem 0.55rem;border-bottom:1px solid var(--paper-mid);}
+.ns-hdr h3{font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:2px;}
+.ns-tabs{display:flex;border-bottom:1px solid var(--paper-mid);}
+.ns-tab{flex:1;padding:0.5rem 0.3rem;font-size:10px;font-weight:600;text-align:center;cursor:pointer;color:var(--ink-faint);border:none;background:none;font-family:'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:0.04em;border-bottom:2px solid transparent;}
+.ns-tab.active{color:var(--ink);border-bottom-color:var(--ink);}
+.ns-body{padding:0.8rem 1rem;}
+.ns-grp{margin-bottom:0.8rem;}
+.ns-grp:last-child{margin-bottom:0;}
+.ns-gt{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-faint);margin-bottom:0.4rem;}
+.ns-item{display:flex;gap:7px;margin-bottom:5px;font-size:12px;line-height:1.6;color:var(--ink-soft);}
+.ns-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:6px;background:var(--accent);}
+.sel-item{font-size:11px;color:var(--ink-soft);padding:3px 0;border-bottom:1px solid var(--paper-mid);display:flex;gap:5px;line-height:1.4;}
+.sel-item:last-child{border-bottom:none;}
+.sdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.sel-empty{font-size:11px;color:var(--ink-faint);font-style:italic;}
+.reset-btn{width:100%;padding:0.65rem;border-radius:5px;border:1.5px solid #bbb;background:#e0e0e0;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;color:#1a1a2e;font-weight:500;transition:all 0.15s;}
+.reset-btn:hover{background:#ccc;}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+  <div class="hdr-meta">Victorian Curriculum · Levels 3–9 · Assessment Tool</div>
+  <h1>Creating Texts</h1>
+  <p>Select the student's year level, then tick every skill they are demonstrating. The tool uses the three-level framework (Form → Structure → Language) and SOLO taxonomy to calculate curriculum level, relative achievement, and next steps.</p>
+  <div class="year-row">
+    <label>Year level</label>
+    <div id="yr-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+  </div>
+  <div class="legends">
+    <span class="chip f1">Level 1 — Form</span>
+    <span class="chip f2">Level 2 — Structural features</span>
+    <span class="chip f3">Level 3 — Literary &amp; language features</span>
+    <span class="chip" style="background:#ebe9f5;color:#6c6c8a">Prestructural</span>
+    <span class="chip" style="background:#dbeafe;color:#1d6fa4">Unistructural</span>
+    <span class="chip" style="background:#d8f3dc;color:#1e7a4a">Multistructural</span>
+    <span class="chip" style="background:#fff0d0;color:#a05c00">Relational</span>
+    <span class="chip" style="background:#f5e0fb;color:#7b2d8b">Extended Abstract</span>
+  </div>
+</div>
+<div class="layout">
+  <div id="skill-cols"></div>
+  <div class="results-panel">
+    <div class="rc">
+      <h3>Result</h3>
+      <div class="lv-row">
+        <div class="lv-num" id="lv-num" style="color:var(--ink-faint)">—</div>
+        <div><div class="lv-lbl" id="lv-lbl">Select a year level to begin</div><div class="lv-sub" id="lv-sub"></div></div>
+      </div>
+      <div class="ra-grid">
+        <div class="ra-cell c-wb" id="ra-wb"><span class="ra-lbl">Well Below</span><span class="ra-det">~18 mths behind</span></div>
+        <div class="ra-cell c-bw" id="ra-bw"><span class="ra-lbl">Below</span><span class="ra-det">~6 mths behind</span></div>
+        <div class="ra-cell c-at" id="ra-at"><span class="ra-lbl">At Level</span><span class="ra-det">within 6 months</span></div>
+        <div class="ra-cell c-aw" id="ra-aw"><span class="ra-lbl">Above</span><span class="ra-det">~6 mths ahead</span></div>
+        <div class="ra-cell c-wa" id="ra-wa"><span class="ra-lbl">Well Above</span><span class="ra-det">~12 mths ahead</span></div>
+      </div>
+      <div class="ra-desc" id="ra-desc"></div>
+      <div id="pb-wrap" style="margin:0.55rem 0;"></div>
+      <div class="narr" id="narr">Select a year level and tick the skills this student is demonstrating.</div>
+    </div>
+    <div class="ns-card" id="ns-card">
+      <div class="ns-hdr"><h3>Next steps</h3><p style="font-size:11px;color:var(--ink-faint);">What this student should practise, revise and develop</p></div>
+      <div class="ns-tabs" id="ns-tabs"></div>
+      <div class="ns-body" id="ns-body"></div>
+    </div>
+    <div class="rc">
+      <h3>Selected <span id="sel-count" style="font-size:12px;font-weight:400;color:var(--ink-faint);"></span></h3>
+      <div id="sel-list"><div class="sel-empty">None selected.</div></div>
+    </div>
+    <button class="reset-btn" id="reset-btn">↺ Clear all</button>
+  </div>
+</div>
+</div>
+<script>
+var SC={pre:'#6c6c8a',uni:'#1d6fa4',multi:'#1e7a4a',rel:'#a05c00',ext:'#7b2d8b'};
+var SL={pre:'Prestructural',uni:'Unistructural',multi:'Multistructural',rel:'Relational',ext:'Extended Abstract'};
+var SR={pre:0,uni:1,multi:2,rel:3,ext:4};
+var LC={3:'#5a2da0',4:'#1056a0',5:'#1a6640',6:'#a05c00',7:'#a02020',8:'#5a1a8a',9:'#1b5e20'};
+var YE={3:3,4:4,5:5,6:6,7:7,8:8,9:9};
+var FL={f1:'L1—Form',f2:'L2—Structure',f3:'L3—Language'};
+
+var CATS=[
+  {id:'pur',icon:'🎯',color:'#1d4e89',title:'Purpose, audience and context',desc:'Why, for whom and in what context the student is writing',skills:[
+    {id:'pu1',solo:'uni',levels:[3],frame:'f1',label:'Identifies a clear purpose for their writing — to express, entertain or share an idea'},
+    {id:'pu2',solo:'uni',levels:[3,4],frame:'f1',label:'Names an intended audience and makes at least one choice that reflects that audience'},
+    {id:'pu3',solo:'multi',levels:[4,5],frame:'f1',label:'Identifies purpose and audience, and explains how these shape their text type choice'},
+    {id:'pu4',solo:'multi',levels:[5,6],frame:'f1',label:'Considers what they want the reader to think, feel and value, and makes deliberate choices toward this'},
+    {id:'pu5',solo:'rel',levels:[6,7],frame:'f1',label:'Explains how form, voice and features work together to achieve their intended purpose and effect on the reader'},
+    {id:'pu6',solo:'rel',levels:[7,8],frame:'f1',label:'Draws on personal experience, observation or mentor texts to ground the writing in a specific and credible context'},
+    {id:'pu7',solo:'ext',levels:[8,9],frame:'f1',label:'Evaluates whether their text achieves its intended purpose and identifies where revisions would strengthen this'},
+  ]},
+  {id:'frm',icon:'📋',color:'#7b2d8b',title:'Level 1 — Choice of form',desc:'How the student selects and controls the overall text type',skills:[
+    {id:'fo1',solo:'pre',levels:[3],frame:'f1',label:'Attempts a recognisable text type but shows limited control of its conventions'},
+    {id:'fo2',solo:'uni',levels:[3,4],frame:'f1',label:'Selects one text type (narrative, letter, poem, speech) and uses some of its basic conventions'},
+    {id:'fo3',solo:'multi',levels:[4,5],frame:'f1',label:'Uses the conventions of their chosen form consistently across the whole text'},
+    {id:'fo4',solo:'multi',levels:[5,6],frame:'f1',label:'Selects a form appropriate to their purpose and audience, and can justify this choice'},
+    {id:'fo5',solo:'rel',levels:[6,7],frame:'f1',label:'Adapts or subverts the conventions of a form deliberately to create a particular effect'},
+    {id:'fo6',solo:'rel',levels:[7,8],frame:'f1',label:'Combines more than one form purposefully (e.g. narrative with embedded journal, speech with anecdote)'},
+    {id:'fo7',solo:'ext',levels:[8,9],frame:'f1',label:'Makes form choices that are integral to the meaning — the form itself carries or reinforces the central idea'},
+  ]},
+  {id:'str',icon:'🏗️',color:'#1d6fa4',title:'Level 2 — Structural features',desc:'How the student organises and sequences the writing within the chosen form',skills:[
+    {id:'st1',solo:'uni',levels:[3,4],frame:'f2',label:'Organises writing with a beginning, middle and end'},
+    {id:'st2',solo:'multi',levels:[4,5],frame:'f2',label:'Uses at least two structural features deliberately (e.g. anecdote, time shift, dialogue, call to action)'},
+    {id:'st3',solo:'multi',levels:[5,6],frame:'f2',label:'Uses structural features appropriate to the form — stanzas, paragraphs, sections, embedded sub-forms'},
+    {id:'st4',solo:'multi',levels:[6,7],frame:'f2',label:'Controls pacing — varies the speed of the writing to create tension, emphasis or contrast'},
+    {id:'st5',solo:'rel',levels:[7,8],frame:'f2',label:'Explains how structural choices shape the reader\'s experience — shifts in time, location or voice create meaning'},
+    {id:'st6',solo:'rel',levels:[7,8],frame:'f2',label:'Uses smaller embedded forms within the main form (pamphlet inside narrative, slogan inside speech)'},
+    {id:'st7',solo:'rel',levels:[8,9],frame:'f2',label:'Structures the writing so ideas build cumulatively — the ending resonates with or transforms the opening'},
+    {id:'st8',solo:'ext',levels:[9],frame:'f2',label:'Uses structure itself as a meaning-making device — the arrangement of the text reinforces the central idea'},
+  ]},
+  {id:'voc',icon:'🎤',color:'#b5451b',title:'Voice, register and tone',desc:'How the student controls the way the writing sounds and feels',skills:[
+    {id:'vo1',solo:'uni',levels:[3,4],frame:'f2',label:'Uses a consistent narrative voice (first or third person) throughout the piece'},
+    {id:'vo2',solo:'multi',levels:[4,5],frame:'f2',label:'Uses a voice appropriate to the text type — conversational in a letter, authoritative in a speech'},
+    {id:'vo3',solo:'multi',levels:[5,6],frame:'f2',label:'Creates a distinct character voice that feels believable and consistent'},
+    {id:'vo4',solo:'multi',levels:[6,7],frame:'f2',label:'Varies tone deliberately across the piece — moving from reflective to urgent to defiant'},
+    {id:'vo5',solo:'rel',levels:[7,8],frame:'f2',label:'Uses register and style deliberately to position the reader — colloquial for intimacy, formal for authority'},
+    {id:'vo6',solo:'rel',levels:[8,9],frame:'f2',label:'Shifts voice or perspective within the piece purposefully to create irony, contrast or complexity'},
+    {id:'vo7',solo:'ext',levels:[9],frame:'f2',label:'Sustains a distinctive, controlled voice throughout — the writing has a clear and consistent persona'},
+  ]},
+  {id:'lng',icon:'✨',color:'#1e7a4a',title:'Level 3 — Literary and language features',desc:'How the student uses language techniques to create meaning and effect',skills:[
+    {id:'la1',solo:'uni',levels:[3,4],frame:'f3',label:'Uses at least one language feature deliberately (simile, repetition, strong verbs)'},
+    {id:'la2',solo:'multi',levels:[4,5],frame:'f3',label:'Uses several different language features across the text — metaphor, imagery, alliteration'},
+    {id:'la3',solo:'multi',levels:[5,6],frame:'f3',label:'Uses figurative language (simile, metaphor, personification, symbolism) to create layers of meaning beyond the literal'},
+    {id:'la4',solo:'multi',levels:[6,7],frame:'f3',label:'Uses sentence-level features deliberately — rhythm, pace, sentence length and punctuation for effect'},
+    {id:'la5',solo:'multi',levels:[6,7],frame:'f3',label:'Selects words precisely — for their connotation, sound and effect rather than just their meaning'},
+    {id:'la6',solo:'rel',levels:[7,8],frame:'f3',label:'Uses rhetorical devices (anaphora, rule of three, contrast, juxtaposition, allusion) purposefully'},
+    {id:'la7',solo:'rel',levels:[7,8],frame:'f3',label:'Explains how specific language choices create a particular effect — connects technique to intention'},
+    {id:'la8',solo:'rel',levels:[8,9],frame:'f3',label:'Uses motif or recurring imagery to create coherence and deepen meaning across the whole piece'},
+    {id:'la9',solo:'ext',levels:[9],frame:'f3',label:'Language choices are sophisticated and integrated — every technique feels considered and purposeful, not added on'},
+  ]},
+  {id:'com',icon:'🔍',color:'#a05c00',title:'Written explanation (FLAP+C commentary)',desc:'How the student reflects on and explains their decisions as a writer',skills:[
+    {id:'co1',solo:'uni',levels:[3,4],frame:'f1',label:'Names the form they chose and gives one reason for choosing it'},
+    {id:'co2',solo:'multi',levels:[4,5],frame:'f1',label:'Identifies audience and purpose, and explains at least one language or structural choice in relation to these'},
+    {id:'co3',solo:'multi',levels:[5,6],frame:'f2',label:'Explains at least two choices across form, language or structure, linking each to an intended effect on the reader'},
+    {id:'co4',solo:'rel',levels:[6,7],frame:'f2',label:'Discusses form, language, audience and purpose (FLAP) coherently — explains how these work together'},
+    {id:'co5',solo:'rel',levels:[7,8],frame:'f3',label:'Uses metalanguage accurately to name and explain craft choices across all three levels of the framework'},
+    {id:'co6',solo:'rel',levels:[8,9],frame:'f3',label:'Discusses context (+C) — explains what personal experience, mentor text or theme inspired specific choices'},
+    {id:'co7',solo:'ext',levels:[9],frame:'f3',label:'Evaluates effectiveness — identifies what works well, what they would change, and why certain decisions were more successful'},
+  ]},
+  {id:'tec',icon:'⚙️',color:'#555',title:'Technical control',desc:'Grammar, punctuation, spelling and sentence construction',skills:[
+    {id:'tc1',solo:'uni',levels:[3,4],frame:'f3',label:'Uses correct capital letters and full stops consistently'},
+    {id:'tc2',solo:'multi',levels:[3,4],frame:'f3',label:'Uses a range of sentence types — simple, compound and some complex'},
+    {id:'tc3',solo:'multi',levels:[4,5],frame:'f3',label:'Uses correct subject-verb agreement and mostly correct tense throughout'},
+    {id:'tc4',solo:'multi',levels:[5,6],frame:'f3',label:'Uses a range of punctuation correctly — commas, apostrophes, question marks, exclamation marks'},
+    {id:'tc5',solo:'rel',levels:[6,7],frame:'f3',label:'Uses complex punctuation (colons, semicolons, dashes, ellipses) deliberately for effect as well as correctness'},
+    {id:'tc6',solo:'rel',levels:[7,8],frame:'f3',label:'Constructs sentences that vary in length and structure to control rhythm, pace and emphasis'},
+    {id:'tc7',solo:'ext',levels:[8,9],frame:'f3',label:'Technical control is consistent throughout — grammar, punctuation and sentence construction are always correct and varied'},
+  ]},
+];
+
+var ALL=[];
+CATS.forEach(function(c){c.skills.forEach(function(s){ALL.push(Object.assign({},s,{catColor:c.color}));});});
+
+var NS={
+  3:{
+    practise:[
+      {g:'Form and text type',i:['Write a short piece in one text type this week — a narrative, a letter, or a poem. Focus on using its basic conventions: how does it start? What sections does it have? How does it end?','Read two examples of your chosen form before you write. List one thing each example does that you could try.','Write one sentence before you start: "I am writing a [form] for [audience] to make them [feel/think]."']},
+      {g:'Language features',i:['Choose one language feature to practise each week — start with simile ("as [adjective] as [noun]"). Find a place in your writing to use it deliberately.','Before you write, list 5 strong, specific words that belong in your piece. Try to use them all.']}
+    ],
+    revise:[{g:'Key knowledge',i:['Revise the difference between what happened and how it felt — description vs emotion.','Revisit sentence punctuation: every sentence starts with a capital and ends with a full stop, question mark or exclamation mark.','Revise what makes a narrative: a character, a setting, a problem, a resolution.']}],
+    develop:[{g:'Toward Level 4',i:['Begin explaining why you made a choice: "I used a question because I wanted the reader to wonder..."','Try using two different language features in the same piece — simile AND repetition, for example.','Think about your audience: does your writing sound right for them?']}]
+  },
+  4:{
+    practise:[
+      {g:'Planning for form',i:['Before every piece, write one planning sentence: "I am writing a [form] for [audience] to make them [feel/think/do]."','Read 2–3 examples of your chosen form. List the structural features each one uses.','Practise dialogue — write a short exchange between two characters. Does it sound like real speech?']},
+      {g:'Language features',i:['Target two or three language features per piece. Name them in your plan before you write.','After writing, highlight every language feature you used. Are there places where a stronger choice would improve the effect?']}
+    ],
+    revise:[{g:'Key knowledge',i:['Revise the three-level framework: Form → Structural features → Language features. Give one example of each.','Revisit figurative language: simile, metaphor, personification. Write one example of each.','Revise how to write a commentary sentence: "I used [technique] because [reason]."']}],
+    develop:[{g:'Toward Level 5',i:['Begin selecting structural features deliberately — explain why an anecdote works better here than a description.','Practise writing the same opening two different ways and choosing the stronger one.','Begin to vary your sentence length — mix short, punchy sentences with longer, more detailed ones.']}]
+  },
+  5:{
+    practise:[
+      {g:'Structural control',i:['Map your piece before writing: plan the opening, the build, the high point and the ending. Does each section serve a purpose?','Practise a time shift — write a scene, then jump forward or backward in time. Does the jump create meaning or just confusion?','Write an opening and closing that echo each other — the ending should reflect or transform the opening image.']},
+      {g:'Word precision',i:['Practise choosing words for connotation. Instead of "walked", choose "shuffled", "strode" or "crept" depending on the effect.','Write three versions of one sentence using different techniques — simile, metaphor, personification. Choose the strongest and explain why.']}
+    ],
+    revise:[{g:'Key knowledge',i:['Revise symbolism — a symbol is an object or image that represents something beyond itself. Find an example in a text you have read.','Revisit the elements of voice: who is speaking, what do they sound like, and how does that position the reader?','Revise the FLAP framework: Form, Language, Audience, Purpose. Practise writing one sentence for each.']}],
+    develop:[{g:'Toward Level 6',i:['Begin to control tone — practise shifting from one emotional register to another within the same piece.','Try embedding a smaller form within your main form — a slogan inside a narrative, a list inside a speech.','Write commentary that explains HOW a technique creates an effect, not just that you used it.']}]
+  },
+  6:{
+    practise:[
+      {g:'Voice and tone',i:['Write the same scene in formal and colloquial registers. Which suits your purpose better and why?','Practise deliberately shifting tone within a piece: reflective → angry → hopeful.','Read your writing aloud. Does the voice stay consistent? Mark any place where it slips.']},
+      {g:'Structural moves',i:['Practise pacing: write one paragraph slowly and in detail, then one that moves quickly through events.','Embed a smaller form inside your main piece — a text message, a pamphlet, a slogan — and explain how it adds to the effect.']}
+    ],
+    revise:[{g:'Key knowledge',i:['Revise complex punctuation: colons introduce, semicolons connect, dashes create emphasis, ellipses suggest hesitation.','Revisit the difference between style and register: style is how you write; register is the level of formality for your audience.','Revise how bias and perspective shape first-person narration — what does your narrator notice? What do they miss?']}],
+    develop:[{g:'Toward Level 7',i:['Begin to subvert form conventions deliberately — use the reader\'s expectations to surprise them.','Write commentary covering FLAP+C: add a sentence about what personal experience or context shaped your choices.','Begin using rhetorical devices purposefully: anaphora, rule of three, contrast, juxtaposition. Know the name and intended effect of each.']}]
+  },
+  7:{
+    practise:[
+      {g:'Rhetorical craft',i:['Practise anaphora — repeat a phrase at the start of successive sentences to build momentum. Write three anaphoric sentences and read them aloud.','Write a piece using contrast and juxtaposition: place two opposing images or ideas side by side. Explain what the contrast creates.','Plan a motif — a recurring image or idea that runs through the whole text. Decide where it appears and how it develops.']},
+      {g:'Commentary',i:['Write commentary using the three-level framework: name the technique, quote an example, explain the effect, link to purpose.','Write a commentary paragraph that shows how your Level 1, 2 and 3 choices work together — not just individually.']}
+    ],
+    revise:[{g:'Key knowledge',i:['Revise allusion — a reference to another text or cultural moment. What allusions could you use? What would they add?','Revisit how tone, mood and atmosphere are created through word choice, rhythm, imagery and structural pacing.','Revise the full three-level framework: be able to name 4 options at each level and explain when you would choose each.']}],
+    develop:[{g:'Toward Level 8',i:['Begin combining forms purposefully — use more than one form within a piece and explain why the combination serves your purpose.','Practise pieces where structure itself carries meaning — where how the text is arranged reinforces the central idea.','Draw explicitly on mentor texts in your writing and commentary: identify a technique and adapt it for your own piece.']}]
+  },
+  8:{
+    practise:[
+      {g:'Sophisticated craft',i:['Write a piece where the ending transforms rather than simply completes the opening — the reader\'s understanding of the opening should shift.','Write three opening sentences for the same piece. Choose the one with most control and originality. Annotate what makes it strongest.','Practise embedding a smaller form inside your main form and write one commentary sentence explaining why.']},
+      {g:'Commentary depth',i:['Write commentary that addresses context specifically: what did you draw on from experience or mentor texts, and how did it shape specific choices?','Evaluate your own piece: identify one section that works well and one that could be stronger. Explain what you would change and why.']}
+    ],
+    revise:[{g:'Key knowledge',i:['Revise how form itself can carry meaning — when the shape of the text is inseparable from its message.','Revisit FLAP+C and practise writing a commentary that addresses all five elements with specific textual references.','Revise how to discuss the relationship between context and writing choices — not just what you drew on, but how it shaped specific decisions.']}],
+    develop:[{g:'Toward Level 9',i:['Practise writing pieces where technical control is completely consistent — read every sentence for punctuation, verb agreement and tense.','Work on voice consistency: read your piece aloud and mark any place the voice slips or feels less controlled.','Begin evaluating your own effectiveness: not just what you did, but whether it worked — and by what criteria.']}]
+  },
+  9:{
+    practise:[
+      {g:'Sustained writing',i:['Write under timed conditions, then self-assess: does every sentence feel considered? Is the voice consistent? Does the structure serve the meaning?','Practise making form itself a meaning-making device — the arrangement and conventions of the form should reinforce the central idea.','Experiment with subverting reader expectations — use conventions of a familiar form to surprise, unsettle or reframe.']},
+      {g:'Evaluation',i:['Write commentary that evaluates rather than just explains — what was most successful, what you would revise, and by what criteria.','Practise linking Level 1, 2 and 3 choices to each other: how does form enable structural features? How do language features realise the purpose?']}
+    ],
+    revise:[{g:'Key knowledge',i:['Revise how the most sophisticated writing integrates technique so that language, structure and form feel inseparable.','Revisit mentor texts: how do they use form as a meaning-making device? What can you adapt?','Revise your full metalanguage — be able to name, define and give an example of every technique at all three levels.']}],
+    develop:[{g:'Extending and deepening',i:['Read A+ level responses: how does the writer integrate craft choices so they feel inevitable rather than added on?','Practise writing pieces that would remain effective even if the stimulus changed — because the craft is embedded in structure and voice.','Write commentary that goes beyond explaining technique — into why certain choices were more powerful than others.']}]
+  }
+};
+
+var selYear=null,selSkills={},openCats={},activeTab='practise';
+CATS.forEach(function(c){openCats[c.id]=true;});
+
+function buildYr(){
+  var el=document.getElementById('yr-btns');
+  el.innerHTML='';
+  [3,4,5,6,7,8,9].forEach(function(y){
+    var b=document.createElement('button');
+    b.className='yr-btn'+(selYear===y?' active':'');
+    b.textContent='Year '+y;
+    b.addEventListener('click',function(){selYear=y;buildYr();buildSkills();upd();});
+    el.appendChild(b);
+  });
+}
+
+function buildSkills(){
+  var col=document.getElementById('skill-cols');
+  col.innerHTML='';
+  CATS.forEach(function(cat){
+    var sc=cat.skills.filter(function(s){return selSkills[s.id];}).length;
+    var isO=openCats[cat.id];
+    var wrap=document.createElement('div');
+    wrap.className='category'+(isO?' open':'');
+    var hdr=document.createElement('div');
+    hdr.className='cat-hdr';
+    hdr.innerHTML='<div class="cat-icon" style="background:'+cat.color+'22;color:'+cat.color+'">'+cat.icon+'</div>'+
+      '<div class="cat-info"><div class="cat-title">'+cat.title+'</div><div class="cat-desc">'+cat.desc+'</div></div>'+
+      '<div class="cat-count">'+(sc>0?sc+' · ':'')+cat.skills.length+'</div>'+
+      '<div class="chevron">▼</div>';
+    hdr.addEventListener('click',function(){openCats[cat.id]=!openCats[cat.id];buildSkills();});
+    var list=document.createElement('div');
+    list.className='slist'+(isO?'':' hidden');
+    cat.skills.forEach(function(s){
+      var isSel=!!selSkills[s.id];
+      var inR=!selYear||s.levels.some(function(l){return l>=Math.max(3,YE[selYear]-2)&&l<=Math.min(9,YE[selYear]+2);});
+      var lvT=s.levels.map(function(l){return '<span class="lv lv'+l+'">L'+l+'</span>';}).join('');
+      var btn=document.createElement('button');
+      btn.className='sbtn'+(isSel?' sel':'')+(inR?'':' dim');
+      btn.innerHTML='<div class="sinner"><div class="chk">'+(isSel?'✓':'')+'</div><div><div class="slabel">'+s.label+'</div><div class="smeta"><span class="stag t-'+s.solo+'">'+SL[s.solo]+'</span><span class="ftag '+s.frame+'">'+FL[s.frame]+'</span>'+lvT+'</div></div></div>';
+      btn.addEventListener('click',function(){selSkills[s.id]=!selSkills[s.id];buildSkills();upd();});
+      list.appendChild(btn);
+    });
+    wrap.appendChild(hdr);wrap.appendChild(list);col.appendChild(wrap);
+  });
+}
+
+function calc(){
+  var sel=ALL.filter(function(s){return selSkills[s.id];});
+  if(!selYear||!sel.length)return null;
+  var lc={3:0,4:0,5:0,6:0,7:0,8:0,9:0};
+  sel.forEach(function(s){s.levels.forEach(function(l){lc[l]++;});});
+  var mr=-1;sel.forEach(function(s){if(SR[s.solo]>mr)mr=SR[s.solo];});
+  var msk='pre';Object.keys(SR).forEach(function(k){if(SR[k]===mr)msk=k;});
+  function hR(l){return sel.some(function(s){return s.levels.indexOf(l)>=0&&(s.solo==='rel'||s.solo==='ext');});}
+  function hM(l){return sel.some(function(s){return s.levels.indexOf(l)>=0&&SR[s.solo]>=2;});}
+  function cn(l){return sel.filter(function(s){return s.levels.indexOf(l)>=0;}).length;}
+  var d=3;
+  if(hR(9)&&cn(9)>=2)d=9;else if(hR(8)&&cn(8)>=2)d=8;else if(hR(7)&&cn(7)>=2)d=7;
+  else if(hR(6)&&cn(6)>=2)d=6;else if(hM(5)&&cn(5)>=3)d=5;else if(hM(4)&&cn(4)>=2)d=4;
+  var nxt=Math.min(9,d+1);
+  var app=d<9&&(hR(nxt)||cn(nxt)>=2);
+  var diff=d-YE[selYear];
+  var ra=diff<=-2?'wb':diff<=-1?'bw':diff<=1?'at':diff<=2?'aw':'wa';
+  var sd={pre:'They are attempting the task but showing limited control of their chosen form.',uni:'They are making one deliberate choice — selecting a form or using a technique — but not yet connecting it to a consistent purpose or effect.',multi:'They are making a range of choices across form, structure and language, showing familiarity with the conventions of their chosen form and several literary techniques.',rel:'They connect choices to their intended effect on the reader — they can explain why they made a decision and how it contributes to their overall purpose.',ext:'Their writing is sophisticated, consistent and evaluative — choices feel deliberate and integrated at every level of the framework.'};
+  var rw={wb:'<strong>well below</strong> the expected standard for Year '+selYear,bw:'<strong>below</strong> the expected standard for Year '+selYear,at:'<strong>at</strong> the expected standard for Year '+selYear,aw:'<strong>above</strong> the expected standard for Year '+selYear,wa:'<strong>well above</strong> the expected standard for Year '+selYear};
+  return{d:d,ra:ra,lc:lc,narr:'This student is '+rw[ra]+'. They are demonstrating <strong>Victorian Curriculum Level '+d+'</strong> skills in Creating Texts. '+sd[msk]+(app?' They are beginning to show some skills at Level '+nxt+'.':''),app:app,nxt:nxt};
+}
+
+function upd(){
+  var r=calc();
+  ['wb','bw','at','aw','wa'].forEach(function(x){document.getElementById('ra-'+x).classList.remove('lit');});
+  if(!r){
+    document.getElementById('lv-num').textContent='—';document.getElementById('lv-num').style.color='var(--ink-faint)';
+    document.getElementById('lv-lbl').textContent=selYear?'Tick skills to calculate':'Select a year level to begin';
+    document.getElementById('lv-sub').textContent='';document.getElementById('narr').innerHTML='Select a year level and tick skills this student is demonstrating.';
+    document.getElementById('pb-wrap').innerHTML='';document.getElementById('ra-desc').style.display='none';
+    document.getElementById('ns-card').style.display='none';
+    document.getElementById('sel-list').innerHTML='<div class="sel-empty">None selected.</div>';document.getElementById('sel-count').textContent='';return;
+  }
+  var d=r.d,ra=r.ra;
+  document.getElementById('lv-num').textContent=d;document.getElementById('lv-num').style.color=LC[d]||'#333';
+  var rt={wb:'Well Below',bw:'Below',at:'At Level',aw:'Above',wa:'Well Above'};
+  document.getElementById('lv-lbl').textContent='Level '+d+' · '+rt[ra];
+  document.getElementById('lv-sub').textContent=r.app?'Approaching Level '+r.nxt:'Victorian Curriculum Level '+d;
+  document.getElementById('ra-'+ra).classList.add('lit');
+  var rd={wb:'Approximately 18 months behind the expected standard for Year '+selYear+'.',bw:'Approximately 6 months behind the expected standard for Year '+selYear+'.',at:'Within 6 months of the expected standard for Year '+selYear+'.',aw:'Approximately 6 months ahead of the expected standard for Year '+selYear+'.',wa:'Approximately 12 or more months ahead of the expected standard for Year '+selYear+'.'};
+  var rde=document.getElementById('ra-desc');rde.style.display='block';rde.textContent=rd[ra];
+  document.getElementById('narr').innerHTML=r.narr;
+  var pb='';[3,4,5,6,7,8,9].forEach(function(l){if(r.lc[l]>0){var mx=ALL.filter(function(s){return s.levels.indexOf(l)>=0;}).length;var pt=Math.min(100,Math.round(r.lc[l]/mx*100));pb+='<div class="pb-row"><div class="pb-lbl" style="color:'+LC[l]+'">L'+l+'</div><div class="pb-track"><div class="pb-fill" style="width:'+pt+'%;background:'+LC[l]+'"></div></div><div class="pb-n">'+r.lc[l]+'</div></div>';}});
+  document.getElementById('pb-wrap').innerHTML=pb;
+  document.getElementById('ns-card').style.display='block';
+  renderNS(d);
+  var ss=ALL.filter(function(s){return selSkills[s.id];});
+  document.getElementById('sel-count').textContent=ss.length>0?'('+ss.length+')':'';
+  document.getElementById('sel-list').innerHTML=ss.length===0?'<div class="sel-empty">None selected.</div>':ss.map(function(s){return '<div class="sel-item"><div class="sdot" style="background:'+SC[s.solo]+'"></div><span>'+s.label+'</span></div>';}).join('');
+}
+
+function renderNS(lv){
+  var data=NS[lv];
+  var tabs=document.getElementById('ns-tabs');tabs.innerHTML='';
+  ['practise','revise','develop'].forEach(function(t){
+    var b=document.createElement('button');
+    b.className='ns-tab'+(activeTab===t?' active':'');
+    b.textContent=t.charAt(0).toUpperCase()+t.slice(1);
+    b.addEventListener('click',function(){activeTab=t;var res=calc();if(res)renderNS(res.d);});
+    tabs.appendChild(b);
+  });
+  var grps=(data&&data[activeTab])||[];
+  document.getElementById('ns-body').innerHTML=grps.length===0?'<div style="font-size:11px;color:var(--ink-faint);font-style:italic;">No actions for this tab.</div>':grps.map(function(g){return '<div class="ns-grp"><div class="ns-gt">'+g.g+'</div>'+g.i.map(function(item){return '<div class="ns-item"><div class="ns-dot"></div><span>'+item+'</span></div>';}).join('')+'</div>';}).join('');
+}
+
+document.getElementById('reset-btn').addEventListener('click',function(){selSkills={};buildSkills();upd();});
+buildYr();buildSkills();upd();
+</script>
+</body>
+</html>
